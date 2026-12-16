@@ -3,7 +3,6 @@ import {
   createGestureController,
   getByGestureTestId,
 } from 'react-native-gesture-handler/jest-utils';
-
 import { Easing } from 'react-native-reanimated';
 
 import { Notifier, NotifierRoot } from '../Notifier';
@@ -30,7 +29,6 @@ const show = async (params: ShowNotificationParams = {}) => {
     Notifier.showNotification({
       title: 'Title',
       duration: 0,
-      easing: Easing.linear,
       onHidden,
       ...params,
     });
@@ -59,6 +57,33 @@ afterEach(async () => {
   });
   renderer = undefined;
   jest.useRealTimers();
+});
+
+describe('NotifierRoot animation', () => {
+  it('shows and hides with the default easing when none is given', async () => {
+    const onShown = jest.fn();
+    const onHidden = await show({ onShown });
+
+    expect(onShown).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      Notifier.hideNotification();
+    });
+    await settle();
+
+    expect(onHidden).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides with the default easing when only showEasing is given', async () => {
+    const onHidden = await show({ showEasing: Easing.linear });
+
+    await act(async () => {
+      Notifier.hideNotification();
+    });
+    await settle();
+
+    expect(onHidden).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('NotifierRoot swipe', () => {

@@ -140,6 +140,8 @@ export const NotifierRoot = (props: ShowNotificationParams) => {
         return;
       }
 
+      const easing =
+        showParams.current?.hideEasing ?? showParams.current?.easing;
       translateY.value = withTiming(
         hiddenComponentValue.current,
         {
@@ -147,7 +149,7 @@ export const NotifierRoot = (props: ShowNotificationParams) => {
             showParams.current?.hideAnimationDuration ??
             showParams.current?.animationDuration ??
             DEFAULT_ANIMATION_DURATION,
-          easing: showParams.current?.hideEasing ?? showParams.current?.easing,
+          ...(easing ? { easing } : {}),
         },
         (finished) => {
           'worklet';
@@ -246,6 +248,7 @@ export const NotifierRoot = (props: ShowNotificationParams) => {
 
       setHideTimer();
 
+      const easing = restParams.showEasing ?? restParams.easing;
       translateY.value = -DEFAULT_COMPONENT_HEIGHT;
       translateY.value = withTiming(
         MAX_TRANSLATE_Y,
@@ -254,7 +257,7 @@ export const NotifierRoot = (props: ShowNotificationParams) => {
             restParams.showAnimationDuration ??
             restParams.animationDuration ??
             DEFAULT_ANIMATION_DURATION,
-          easing: restParams.showEasing ?? restParams.easing,
+          ...(easing ? { easing } : {}),
         },
         (finished) => {
           'worklet';
