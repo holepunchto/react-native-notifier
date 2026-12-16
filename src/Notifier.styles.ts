@@ -1,6 +1,6 @@
-import { StyleSheet, Platform } from 'react-native';
+import { StyleSheet, Platform, type ViewStyle } from 'react-native';
 
-export default StyleSheet.create({
+const styles = StyleSheet.create<{ container: ViewStyle }>({
   container: {
     zIndex: 2,
     width: '100%',
@@ -13,3 +13,5 @@ export default StyleSheet.create({
     left: 0,
   },
 });
+
+export default styles;
