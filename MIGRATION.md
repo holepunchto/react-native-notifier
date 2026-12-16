@@ -5,8 +5,27 @@ This fork (`@holepunchto/react-native-notifier`) versions independently of upstr
 different `3.0.0` releases are documented below — read the one that matches the package
 you are upgrading.
 
+- [`@holepunchto/react-native-notifier` v4.0.0 - Gesture Handler 3](#v400---react-native-gesture-handler-3) (this fork)
 - [`@holepunchto/react-native-notifier` v3.0.0 — Reanimated](#holepunch-v300--migrate-to-reanimated) (this fork)
 - [`react-native-notifier` v3.0.0 — safe area](#upstream-v300--safe-area) (upstream)
+
+---
+
+## v4.0.0 - react-native-gesture-handler 3
+
+The swipe-to-hide pan now uses the hook API of
+[Gesture Handler 3](https://docs.swmansion.com/react-native-gesture-handler/docs/guides/upgrading-to-3)
+(`usePanGesture`). The builder API (`Gesture.Pan()`) is deprecated in Gesture Handler 3.
+The hook API does not exist in Gesture Handler 2.
+
+The peer dependency `react-native-gesture-handler` is now `>=3.0.0`. Gesture Handler 3 needs
+React Native 0.82 or later. Upgrade it in your app:
+
+```bash
+npm install --save react-native-gesture-handler@^3
+```
+
+The notifier API and the swipe behaviour do not change.
 
 ---
 
