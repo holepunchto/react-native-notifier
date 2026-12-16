@@ -11,7 +11,8 @@ Fast, simple, and customizable in-app notifications for React Native
 
 ## Requirements
 
-This library uses [react-native-gesture-handler](https://github.com/software-mansion/react-native-gesture-handler), a perfect library for swipes, and other gesture events.
+This library uses [react-native-gesture-handler](https://github.com/software-mansion/react-native-gesture-handler) **v3 or later**, a perfect library for swipes, and other gesture events.
+Gesture Handler 3 needs React Native 0.82 or later.
 Please check their installation guide to install it properly: https://docs.swmansion.com/react-native-gesture-handler/docs/installation
 
 Animations are driven by [react-native-reanimated](https://docs.swmansion.com/react-native-reanimated) v4, which

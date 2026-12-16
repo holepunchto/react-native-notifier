@@ -10,7 +10,11 @@ import {
   View,
   type LayoutChangeEvent,
 } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import {
+  GestureDetector,
+  usePanGesture,
+  type PanGestureConfig,
+} from 'react-native-gesture-handler';
 import Animated, {
   cancelAnimation,
   useAnimatedStyle,
@@ -136,6 +140,8 @@ export const NotifierRoot = (props: ShowNotificationParams) => {
         return;
       }
 
+      const easing =
+        showParams.current?.hideEasing ?? showParams.current?.easing;
       translateY.value = withTiming(
         hiddenComponentValue.current,
         {
@@ -143,7 +149,7 @@ export const NotifierRoot = (props: ShowNotificationParams) => {
             showParams.current?.hideAnimationDuration ??
             showParams.current?.animationDuration ??
             DEFAULT_ANIMATION_DURATION,
-          easing: showParams.current?.hideEasing ?? showParams.current?.easing,
+          ...(easing ? { easing } : {}),
         },
         (finished) => {
           'worklet';
@@ -242,6 +248,7 @@ export const NotifierRoot = (props: ShowNotificationParams) => {
 
       setHideTimer();
 
+      const easing = restParams.showEasing ?? restParams.easing;
       translateY.value = -DEFAULT_COMPONENT_HEIGHT;
       translateY.value = withTiming(
         MAX_TRANSLATE_Y,
@@ -250,7 +257,7 @@ export const NotifierRoot = (props: ShowNotificationParams) => {
             restParams.showAnimationDuration ??
             restParams.animationDuration ??
             DEFAULT_ANIMATION_DURATION,
-          easing: restParams.showEasing ?? restParams.easing,
+          ...(easing ? { easing } : {}),
         },
         (finished) => {
           'worklet';
@@ -333,29 +340,31 @@ export const NotifierRoot = (props: ShowNotificationParams) => {
     ]
   );
 
-  const panGesture = useMemo(
-    () =>
-      Gesture.Pan()
-        .enabled(state.swipeEnabled)
-        .onStart(() => {
-          'worklet';
-          // Replaces the old `stopAnimation` + `_value` read: cancelling and
-          // reading is synchronous on the UI thread.
-          cancelAnimation(translateY);
-          gestureOffset.value = translateY.value;
-          scheduleOnRN(onGestureStart);
-        })
-        .onUpdate((event) => {
-          'worklet';
-          translateY.value = gestureOffset.value + event.translationY;
-        })
-        .onEnd(() => {
-          'worklet';
-          cancelAnimation(translateY);
-          const currentValue = translateY.value;
-          gestureOffset.value = 0;
-          scheduleOnRN(onGestureEnd, currentValue);
-        }),
+  const panGestureConfig = useMemo(
+    (): PanGestureConfig => ({
+      testID: 'notifier-pan',
+      enabled: state.swipeEnabled,
+      onActivate: () => {
+        'worklet';
+        // Replaces the old `stopAnimation` + `_value` read: cancelling and
+        // reading is synchronous on the UI thread.
+        cancelAnimation(translateY);
+        gestureOffset.value = translateY.value;
+        scheduleOnRN(onGestureStart);
+      },
+      onUpdate: (event) => {
+        'worklet';
+        translateY.value = gestureOffset.value + event.translationY;
+      },
+      // Runs on a cancelled swipe too, as the builder's onEnd did.
+      onDeactivate: () => {
+        'worklet';
+        cancelAnimation(translateY);
+        const currentValue = translateY.value;
+        gestureOffset.value = 0;
+        scheduleOnRN(onGestureEnd, currentValue);
+      },
+    }),
     [
       state.swipeEnabled,
       translateY,
@@ -364,6 +373,7 @@ export const NotifierRoot = (props: ShowNotificationParams) => {
       onGestureEnd,
     ]
   );
+  const panGesture = usePanGesture(panGestureConfig);
 
   const onPress = useCallback(() => {
     showParams.current?.onPress?.();
