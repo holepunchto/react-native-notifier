@@ -14,13 +14,17 @@ export const NotifierWrapper = ({
   ...defaultParams
 }: NotifierWrapperProps) => {
   const { top } = useSafeAreaInsets();
-  const Tag = Platform.OS === 'ios' ? FullWindowOverlay : React.Fragment;
+  const notifier = <NotifierRoot {...defaultParams} top={top} />;
   return (
     <>
       {children}
-      <Tag>
-        <NotifierRoot {...defaultParams} top={top} />
-      </Tag>
+      {Platform.OS === 'ios' ? (
+        <FullWindowOverlay unstable_accessibilityContainerViewIsModal={false}>
+          {notifier}
+        </FullWindowOverlay>
+      ) : (
+        notifier
+      )}
     </>
   );
 };
